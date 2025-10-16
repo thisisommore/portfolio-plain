@@ -123,6 +123,22 @@
         color: #007bff;
       }
 
+      .three-d-person {
+        width: 100%;
+        margin-bottom: 2rem;
+        border-radius: 12px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f4f7ff 0%, #e8ecff 100%);
+        box-shadow: 0 20px 35px rgba(15, 23, 42, 0.12);
+      }
+
+      .three-d-person model-viewer {
+        width: 100%;
+        height: 320px;
+        display: block;
+        --poster-color: transparent;
+      }
+
       .download-cv {
         display: inline-block;
         margin-top: 1rem;
@@ -197,11 +213,19 @@
         .contact-links {
           padding-top: 3rem;
         }
+        .three-d-person model-viewer {
+          height: 260px;
+        }
         .intro-text .name {
           font-size: 4rem;
         }
       }
     </style>
+    <script
+      type="module"
+      defer
+      src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"
+    ></script>
   </head>
   <body>
     <div class="container">
@@ -216,6 +240,18 @@
       </div>
 
       <div class="contact-links">
+        <div class="three-d-person">
+          <model-viewer
+            src="https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb"
+            alt="Interactive 3D person representation"
+            auto-rotate
+            camera-controls
+            shadow-intensity="1"
+            rotation-per-second="15deg"
+            touch-action="pan-y"
+          ></model-viewer>
+        </div>
+
         <h3>Contact</h3>
         <a href="mailto:ommore501@gmail.com">ommore501@gmail.com</a>
         <a
