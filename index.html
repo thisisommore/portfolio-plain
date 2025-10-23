@@ -30,6 +30,66 @@
         scroll-behavior: smooth;
       }
 
+      /* Hero section with 3D canvas */
+      .hero {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 6rem 0;
+        background: radial-gradient(
+            circle at top,
+            rgba(79, 124, 255, 0.15),
+            transparent 60%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(12, 16, 38, 0.45),
+            rgba(12, 16, 38, 0.1) 35%,
+            transparent
+          );
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+            circle at 20% 20%,
+            rgba(111, 143, 255, 0.35),
+            transparent 55%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(255, 127, 187, 0.35),
+            transparent 60%
+          );
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      #hero-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .hero .container {
+        position: relative;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.82);
+        border-radius: 24px;
+        box-shadow: 0 25px 60px rgba(12, 20, 58, 0.25);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+      }
+
       /* Main container to structure the layout */
       .container {
         width: 90%;
@@ -181,6 +241,14 @@
 
       /* Responsive adjustments for smaller screens */
       @media (max-width: 768px) {
+        .hero {
+          min-height: auto;
+          padding: 4rem 0 3rem;
+        }
+        .hero .container {
+          padding: 3rem 1.5rem;
+          border-radius: 18px;
+        }
         .container {
           flex-direction: column;
           align-items: flex-start;
@@ -204,53 +272,56 @@
     </style>
   </head>
   <body>
-    <div class="container">
-      <div class="intro-text">
-        <p class="greeting">👋 Holis, I'm</p>
-        <h1 class="name">Om</h1>
-        <p class="tagline">
-          Full-stack developer • Introducing the world to web3 • Gitpod
-          Community Hero
-        </p>
-        <p>I love building and designing. Currently learning OS and Svelte.</p>
+    <section class="hero">
+      <canvas id="hero-canvas"></canvas>
+      <div class="container">
+        <div class="intro-text">
+          <p class="greeting">👋 Holis, I'm</p>
+          <h1 class="name">Om</h1>
+          <p class="tagline">
+            Full-stack developer • Introducing the world to web3 • Gitpod
+            Community Hero
+          </p>
+          <p>I love building and designing. Currently learning OS and Svelte.</p>
+        </div>
+
+        <div class="contact-links">
+          <h3>Contact</h3>
+          <a href="mailto:ommore501@gmail.com">ommore501@gmail.com</a>
+          <a
+            href="https://t.me/Teri12311"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Telegram</a
+          >
+
+          <h3>Find me on</h3>
+          <a
+            href="https://github.com/thisisommore"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+          <a
+            href="https://linkedin.com/in/ommore"
+            target="_blank"
+            rel="noopener noreferrer"
+            >LinkedIn</a
+          >
+
+          <h3>Location</h3>
+          <a href="#">Goregaon, Maharashtra, India</a>
+
+          <a
+            href="https://ommore.xyz/Om_More_Resume.pdf"
+            class="download-cv"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Download CV</a
+          >
+        </div>
       </div>
-
-      <div class="contact-links">
-        <h3>Contact</h3>
-        <a href="mailto:ommore501@gmail.com">ommore501@gmail.com</a>
-        <a
-          href="https://t.me/Teri12311"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Telegram</a
-        >
-
-        <h3>Find me on</h3>
-        <a
-          href="https://github.com/thisisommore"
-          target="_blank"
-          rel="noopener noreferrer"
-          >GitHub</a
-        >
-        <a
-          href="https://linkedin.com/in/ommore"
-          target="_blank"
-          rel="noopener noreferrer"
-          >LinkedIn</a
-        >
-
-        <h3>Location</h3>
-        <a href="#">Goregaon, Maharashtra, India</a>
-
-        <a
-          href="https://ommore.xyz/Om_More_Resume.pdf"
-          class="download-cv"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Download CV</a
-        >
-      </div>
-    </div>
+    </section>
 
     <div class="main-content">
       <div class="section" id="about">
@@ -458,6 +529,7 @@
       </div> -->
     </div>
 
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         var headings = document.querySelectorAll(".section[id] > h2");
@@ -474,7 +546,278 @@
             section.scrollIntoView({ behavior: "smooth" });
           });
         });
+
+        initHeroWorld();
       });
+
+      function initHeroWorld() {
+        var heroSection = document.querySelector(".hero");
+        var canvas = document.getElementById("hero-canvas");
+        var prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        );
+
+        if (
+          !heroSection ||
+          !canvas ||
+          typeof THREE === "undefined" ||
+          prefersReducedMotion.matches
+        ) {
+          if (canvas) {
+            canvas.style.display = "none";
+          }
+          return;
+        }
+
+        var renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: true,
+          alpha: true,
+        });
+        var pixelRatio = Math.min(window.devicePixelRatio, 2);
+        renderer.setPixelRatio(pixelRatio);
+        renderer.setClearColor(0x000000, 0);
+
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x0a1029, 12, 36);
+
+        var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+        camera.position.set(0, 1.3, 6);
+
+        var ambientLight = new THREE.AmbientLight(0x7f9bff, 0.7);
+        scene.add(ambientLight);
+
+        var keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        keyLight.position.set(5, 8, 10);
+        scene.add(keyLight);
+
+        var rimLight = new THREE.PointLight(0x4f7cff, 2, 18);
+        rimLight.position.set(-6, -4, -3);
+        scene.add(rimLight);
+
+        var world = new THREE.Group();
+        scene.add(world);
+
+        var planetGeometry = new THREE.IcosahedronGeometry(1.8, 2);
+        var planetMaterial = new THREE.MeshStandardMaterial({
+          color: 0x4f7cff,
+          roughness: 0.35,
+          metalness: 0.55,
+          emissive: 0x101438,
+          emissiveIntensity: 0.6,
+        });
+        var planet = new THREE.Mesh(planetGeometry, planetMaterial);
+        world.add(planet);
+
+        var planetFrame = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(1.82, 1),
+          new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.25,
+            wireframe: true,
+          })
+        );
+        world.add(planetFrame);
+
+        var atmosphere = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(2.05, 3),
+          new THREE.MeshBasicMaterial({
+            color: 0x5fa0ff,
+            transparent: true,
+            opacity: 0.08,
+          })
+        );
+        world.add(atmosphere);
+
+        var ring = new THREE.Mesh(
+          new THREE.TorusGeometry(2.5, 0.08, 16, 220),
+          new THREE.MeshBasicMaterial({
+            color: 0x8bb4ff,
+            transparent: true,
+            opacity: 0.65,
+          })
+        );
+        ring.rotation.x = Math.PI / 2.3;
+        world.add(ring);
+
+        var ringGlow = new THREE.Mesh(
+          new THREE.TorusGeometry(2.7, 0.02, 16, 200),
+          new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.35,
+          })
+        );
+        ringGlow.rotation.x = Math.PI / 2.3;
+        world.add(ringGlow);
+
+        var shardGeometry = new THREE.IcosahedronGeometry(0.12, 0);
+        var shards = [];
+        for (var i = 0; i < 40; i++) {
+          var shardMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x4060ff,
+            emissiveIntensity: 0.7,
+            roughness: 0.2,
+            metalness: 0.6,
+          });
+          var shard = new THREE.Mesh(shardGeometry, shardMaterial);
+          var radius = 3.2 + Math.random() * 4;
+          var angle = Math.random() * Math.PI * 2;
+          var vertical = (Math.random() - 0.5) * 2.6;
+          shard.position.set(
+            Math.cos(angle) * radius,
+            vertical,
+            Math.sin(angle) * radius
+          );
+          shard.rotation.set(
+            Math.random() * Math.PI,
+            Math.random() * Math.PI,
+            Math.random() * Math.PI
+          );
+          var scale = 0.6 + Math.random() * 0.9;
+          shard.scale.set(scale, scale, scale);
+          shard.userData = {
+            orbitRadius: radius,
+            orbitSpeed: 0.08 + Math.random() * 0.18,
+            orbitAngle: angle,
+            verticalOffset: vertical,
+          };
+          world.add(shard);
+          shards.push(shard);
+        }
+
+        var starGeometry = new THREE.BufferGeometry();
+        var starCount = 900;
+        var starPositions = new Float32Array(starCount * 3);
+        for (var s = 0; s < starCount; s++) {
+          var theta = Math.random() * Math.PI * 2;
+          var phi = Math.acos(2 * Math.random() - 1);
+          var distance = 12 + Math.random() * 18;
+          starPositions[s * 3] =
+            Math.sin(phi) * Math.cos(theta) * distance;
+          starPositions[s * 3 + 1] = Math.cos(phi) * distance;
+          starPositions[s * 3 + 2] =
+            Math.sin(phi) * Math.sin(theta) * distance;
+        }
+        starGeometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(starPositions, 3)
+        );
+        var starMaterial = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.05,
+          transparent: true,
+          opacity: 0.8,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        var stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+
+        var pointerTarget = new THREE.Vector2(0, 0);
+        var pointer = new THREE.Vector2(0, 0);
+        var heroRect = heroSection.getBoundingClientRect();
+
+        function updateHeroRect() {
+          heroRect = heroSection.getBoundingClientRect();
+        }
+
+        function handlePointerMove(event) {
+          if (!heroRect) {
+            return;
+          }
+          var x =
+            ((event.clientX - heroRect.left) / heroRect.width) * 2 - 1;
+          var y =
+            ((event.clientY - heroRect.top) / heroRect.height) * 2 - 1;
+          pointerTarget.set(
+            Math.max(-1, Math.min(1, x)),
+            Math.max(-1, Math.min(1, -y))
+          );
+        }
+
+        window.addEventListener("pointermove", handlePointerMove, {
+          passive: true,
+        });
+        window.addEventListener("resize", function () {
+          updateHeroRect();
+          resizeRendererToDisplaySize();
+        });
+        window.addEventListener(
+          "scroll",
+          updateHeroRect,
+          {
+            passive: true,
+          }
+        );
+        updateHeroRect();
+        resizeRendererToDisplaySize();
+
+        var clock = new THREE.Clock();
+
+        function resizeRendererToDisplaySize() {
+          var width = heroSection.clientWidth;
+          var height = heroSection.clientHeight;
+          if (!width || !height) {
+            return;
+          }
+          var canvasWidth =
+            canvas.width / renderer.getPixelRatio();
+          var canvasHeight =
+            canvas.height / renderer.getPixelRatio();
+          var needResize =
+            Math.floor(canvasWidth) !== Math.floor(width) ||
+            Math.floor(canvasHeight) !== Math.floor(height);
+          if (needResize) {
+            renderer.setSize(width, height, false);
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+          }
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          resizeRendererToDisplaySize();
+
+          var elapsed = clock.getElapsedTime();
+
+          world.rotation.y += 0.0008;
+          world.rotation.x = Math.sin(elapsed * 0.12) * 0.02;
+
+          planet.rotation.y = elapsed * 0.15;
+          planetFrame.rotation.y = elapsed * 0.22;
+          atmosphere.rotation.y = elapsed * 0.12;
+
+          ring.rotation.z = Math.sin(elapsed * 0.6) * 0.08;
+          ringGlow.rotation.z = Math.cos(elapsed * 0.45) * 0.06;
+
+          shards.forEach(function (shard) {
+            shard.userData.orbitAngle += shard.userData.orbitSpeed * 0.01;
+            var radius = shard.userData.orbitRadius;
+            shard.position.x = Math.cos(shard.userData.orbitAngle) * radius;
+            shard.position.z = Math.sin(shard.userData.orbitAngle) * radius;
+            shard.position.y =
+              shard.userData.verticalOffset +
+              Math.sin(elapsed * 0.8 + shard.userData.orbitAngle) * 0.1;
+            shard.rotation.x += 0.01;
+            shard.rotation.y += 0.008;
+          });
+
+          stars.rotation.y = elapsed * 0.01;
+          stars.rotation.x = Math.sin(elapsed * 0.2) * 0.01;
+
+          pointer.lerp(pointerTarget, 0.08);
+          camera.position.x = pointer.x * 1.2;
+          camera.position.y = 1.3 + pointer.y * 0.8;
+          camera.lookAt(world.position);
+
+          renderer.render(scene, camera);
+        }
+
+        animate();
+      }
     </script>
   </body>
 </html>
